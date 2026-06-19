@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Calculadora Knauf · Probador</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f0f11; color: #f0f0f5; padding: 24px; line-height: 1.5; }
+        h1 { color: #e8ff47; margin-bottom: 6px; font-size: 24px; }
+        .sub { color: #7a7a8c; font-size: 13px; margin-bottom: 24px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1200px; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+        .card { background: #18181c; border: 1px solid #2e2e38; border-radius: 10px; padding: 20px; }
+        label { display: block; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #7a7a8c; margin: 10px 0 6px; }
+        input, select { width: 100%; background: #222228; border: 1px solid #2e2e38; border-radius: 6px; color: #f0f0f5; font-family: 'DM Mono', monospace; font-size: 14px; padding: 10px; outline: none; }
+        input:focus, select:focus { border-color: #e8ff47; }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        .checks { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+        .checks label { display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; color: #f0f0f5; font-size: 13px; margin: 0; }
+        button { width: 100%; margin-top: 18px; background: #e8ff47; color: #0f0f11; border: none; border-radius: 8px; padding: 14px; font-weight: 800; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+        button:hover { opacity: 0.88; }
+        button.sec { background: transparent; border: 1px solid #2e2e38; color: #7a7a8c; margin-top: 8px; }
+        button.sec:hover { border-color: #47d4ff; color: #47d4ff; }
+        pre { background: #0a0a0c; border: 1px solid #2e2e38; border-radius: 8px; padding: 14px; overflow: auto; font-size: 12px; max-height: 600px; white-space: pre-wrap; word-break: break-word; }
+        .pill { display: inline-block; font-family: monospace; font-size: 11px; background: #222228; border: 1px solid #2e2e38; border-radius: 6px; padding: 4px 10px; margin: 2px; color: #47d4ff; cursor: pointer; }
+        .pill:hover { border-color: #e8ff47; color: #e8ff47; }
+        .status { font-family: monospace; font-size: 12px; margin-bottom: 10px; }
+        .ok { color: #47ffb0; } .err { color: #ff6b6b; }
+        .hint { font-size: 11px; color: #7a7a8c; margin-top: 6px; font-family: monospace; }
+        h2 { font-size: 14px; margin-bottom: 4px; color: #47d4ff; text-transform: uppercase; letter-spacing: 0.1em; }
+        .toggle-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    </style>
+</head>
+<body>
+    <h1>API Calculadora Knauf · Probador</h1>
+    <p class="sub">Backend Django REST · <code>POST /api/calcular/</code></p>
+
+    <div class="grid">
+        <!-- COLUMNA IZQ: FORMULARIO -->
+        <div class="card">
+            <h2>Request</h2>
+            <label>Medidas (metros)</label>
+            <input type="text" id="medidas" value="8x3" placeholder="8x3 o 8x3+5x2.6">
+            <div class="hint">Ejemplos: <span class="pill" onclick="setMed('8x3')">8x3</span><span class="pill" onclick="setMed('8*3')">8*3</span><span class="pill" onclick="setMed('8/3')">8/3</span><span class="pill" onclick="setMed('8x3+5x2.6')">8x3+5x2.6</span><span class="pill" onclick="setMed('10x4')">10x4</span><span class="pill" onclick="setMed('6x6.5')">6x6.5</span></div>
+
+            <label>Modo</label>
+            <select id="modo">
+                <option value="separate">Separado (por tabique)</option>
+                <option value="grouped">Agrupado por sistema</option>
+            </select>
+
+            <h2 style="margin-top:18px">Opciones personalizables</h2>
+            <div class="toggle-grid">
+                <div>
+                    <label>Cinta</label>
+                    <select id="cinta">
+                        <option value="papel">Papel</option>
+                        <option value="fibra">Fibra vidrio</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Tarugo</label>
+                    <select id="tarugo">
+                        <option value="1157">1157 · 6mm s/tope</option>
+                        <option value="357">357 · 6mm c/tope</option>
+                        <option value="1158">1158 · 8mm c/tope</option>
+                        <option value="1162">1162 · 8mm s/tope</option>
+                        <option value="1163">1163 · ladrillo 6mm</option>
+                        <option value="1166">1166 · ladrillo 8mm</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Placa</label>
+                    <select id="placa">
+                        <option value="std240">STD 2.40m</option>
+                        <option value="std260">STD 2.60m</option>
+                        <option value="std300">STD 3.00m</option>
+                        <option value="rh240">RH 2.40m</option>
+                        <option value="rh260">RH 2.60m</option>
+                        <option value="rh300">RH 3.00m</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="checks">
+                <label><input type="checkbox" id="perf99"> Perfilería 99/100</label>
+                <label><input type="checkbox" id="aislacion"> Aislación</label>
+            </div>
+
+            <label>Pintura</label>
+            <select id="pintura">
+                <option value="">Sin pintura</option>
+                <option value="premium">Premium</option>
+                <option value="econove">Econove</option>
+            </select>
+
+            <button onclick="calcular()">CALCULAR</button>
+            <button class="sec" onclick="verJSON()">VER JSON ARMADO</button>
+        </div>
+
+        <!-- COLUMNA DER: RESULTADO -->
+        <div class="card">
+            <h2>Response</h2>
+            <div class="status" id="status">— esperando cálculo —</div>
+            <pre id="salida">Presioná CALCULAR para ver el resultado JSON de la API.</pre>
+        </div>
+    </div>
+
+    <p class="hint" style="margin-top:20px">Endpoints disponibles: <code>POST /api/calcular/</code> · <code>POST /api/calcular/agrupado/</code> · <code>GET /api/sistemas/</code> · <code>GET /api/opciones/</code></p>
+
+    <script>
+        function setMed(v){ document.getElementById('medidas').value = v; }
+
+        function armarPayload(){
+            const pintura = document.getElementById('pintura').value;
+            const opciones = {
+                cinta: document.getElementById('cinta').value,
+                tarugo: document.getElementById('tarugo').value,
+                placa: document.getElementById('placa').value,
+                perf99: document.getElementById('perf99').checked,
+                aislacion: document.getElementById('aislacion').checked,
+            };
+            if (pintura) opciones.pintura = { linea: pintura };
+            return {
+                medidas: document.getElementById('medidas').value,
+                modo: document.getElementById('modo').value,
+                opciones: opciones
+            };
+        }
+
+        async function calcular(){
+            const payload = armarPayload();
+            const st = document.getElementById('status');
+            const out = document.getElementById('salida');
+            st.textContent = '⏳ calculando...'; st.className = 'status';
+            try {
+                const res = await fetch('/api/calcular/', {
+                    method: 'POST',
+                    headers: {'Content-Type':'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok){
+                    st.textContent = '✗ Error ' + res.status; st.className = 'status err';
+                } else {
+                    st.textContent = '✓ ' + res.status + ' OK · ' + (data.cantidad_tabiques||0) + ' tabique(s) · ' + (data.area_total_m2||0) + ' m²'; st.className = 'status ok';
+                }
+                out.textContent = JSON.stringify(data, null, 2);
+            } catch(e){
+                st.textContent = '✗ ' + e.message; st.className = 'status err';
+                out.textContent = String(e);
+            }
+        }
+
+        function verJSON(){
+            document.getElementById('salida').textContent = JSON.stringify(armarPayload(), null, 2);
+            document.getElementById('status').textContent = 'JSON que se envía a la API:';
+        }
+    </script>
+</body>
+</html>
