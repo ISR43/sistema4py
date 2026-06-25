@@ -84,6 +84,129 @@ DEFAULT_OPCIONES = {
 }
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Presentación de datos — config técnica de cada sistema (portada del HTML)
+# ─────────────────────────────────────────────────────────────────────────────
+PRESENTACION_DATOS = {
+    'Tabique Común': {
+        'es_referencia': True,
+        'perfilerias': {
+            0.4: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/40 cm',
+                'capas': [['placa', 12.5], ['estructura', 70], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 70 + 12,5 = 95 mm',
+                'espesor_total': 95,
+            },
+            0.6: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/60 cm',
+                'capas': [['placa', 12.5], ['estructura', 70], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 70 + 12,5 = 95 mm',
+                'espesor_total': 95,
+            },
+        },
+        'placas': '1 m² DE placa de yeso STD 12,5 mm por cada cara',
+    },
+    'W111': {
+        'perfilerias': {
+            0.4: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/40 cm',
+                'capas': [['placa', 12.5], ['estructura', 70], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 70 + 12,5 = 95 mm',
+                'espesor_total': 95,
+            },
+            0.6: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/60 cm',
+                'capas': [['placa', 12.5], ['estructura', 70], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 70 + 12,5 = 95 mm',
+                'espesor_total': 95,
+            },
+        },
+        'placas': '1 m² DE placa de yeso STD 12,5 mm por cada cara',
+    },
+    'W112': {
+        'perfilerias': {
+            0.4: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/40 cm',
+                'capas': [['placa', 12.5], ['placa', 12.5], ['estructura', 70],
+                          ['placa', 12.5], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 12,5 + 70 + 12,5 + 12,5 = 120 mm',
+                'espesor_total': 120,
+            },
+            0.6: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/60 cm',
+                'capas': [['placa', 12.5], ['placa', 12.5], ['estructura', 70],
+                          ['placa', 12.5], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 12,5 + 70 + 12,5 + 12,5 = 120 mm',
+                'espesor_total': 120,
+            },
+        },
+        'placas': '2 m² DE placa de yeso STD 12,5 mm por cada cara',
+    },
+    'W115': {
+        'perfilerias': {
+            0.4: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/40 cm',
+                'capas': [['placa', 12.5], ['placa', 12.5], ['estructura', 70],
+                          ['estructura', 70], ['placa', 12.5], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 12,5 + 70 + 70 + 12,5 + 12,5 = 190 mm',
+                'espesor_total': 190,
+            },
+            0.6: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/60 cm',
+                'capas': [['placa', 12.5], ['placa', 12.5], ['estructura', 70],
+                          ['estructura', 70], ['placa', 12.5], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 12,5 + 70 + 70 + 12,5 + 12,5 = 190 mm',
+                'espesor_total': 190,
+            },
+        },
+        'placas': '2 m² DE placa de yeso STD 12,5 mm por cada cara',
+    },
+    'W116': {
+        'perfilerias': {
+            0.4: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/40 cm',
+                'capas': [['placa', 12.5], ['placa', 12.5], ['estructura', 70],
+                          ['estructura', 160], ['estructura', 70],
+                          ['placa', 12.5], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 12,5 + 70 + 160 + 70 + 12,5 + 12,5 = 350 mm',
+                'espesor_total': 350,
+            },
+            0.6: {
+                'texto': 'Montante 70 mm + Solera 70 mm separados c/60 cm',
+                'capas': [['placa', 12.5], ['placa', 12.5], ['estructura', 70],
+                          ['estructura', 160], ['estructura', 70],
+                          ['placa', 12.5], ['placa', 12.5]],
+                'espesor_txt': '12,5 + 12,5 + 70 + 160 + 70 + 12,5 + 12,5 = 350 mm',
+                'espesor_total': 350,
+            },
+        },
+        'placas': '2 m² DE placa de yeso STD 12,5 mm por cada cara',
+    },
+}
+
+
+def presentacion_datos(sistema, separacion):
+    """Devuelve la config técnica de presentación para un sistema y separación."""
+    config = PRESENTACION_DATOS.get(sistema)
+    if not config:
+        return None
+    sep_key = round(separacion * 10) / 10
+    perfileria = config['perfilerias'].get(sep_key)
+    if not perfileria:
+        return None
+    return {
+        'sistema': sistema,
+        'separacion': separacion,
+        'separacion_cm': round(separacion * 100),
+        'perfileria': perfileria['texto'],
+        'capas': perfileria['capas'],
+        'espesor_txt': perfileria['espesor_txt'],
+        'espesor_total': perfileria['espesor_total'],
+        'placas': config['placas'],
+        'es_referencia': config.get('es_referencia', False),
+    }
+
+
 def catalogo_opciones():
     """Devuelve el catálogo completo de opciones válidas para la API."""
     return {
@@ -489,6 +612,20 @@ def calcular(medidas_input, modo='separate', opciones=None):
     if opc.get('pintura') and isinstance(opc['pintura'], dict) and opc['pintura'].get('linea'):
         pintura = calcular_pintura(tabiques, opc['pintura']['linea'])
 
+    # Presentación de datos (dedupe por sistema+separación)
+    seen = set()
+    presentacion = []
+    for t in tabiques_result:
+        if 'sistema' not in t:
+            continue
+        key = f"{t['sistema']}|{t['separacion']}"
+        if key in seen:
+            continue
+        seen.add(key)
+        pd = presentacion_datos(t['sistema'], t['separacion'])
+        if pd:
+            presentacion.append(pd)
+
     return {
         'medidas_input': medidas_input,
         'modo': modo,
@@ -498,4 +635,5 @@ def calcular(medidas_input, modo='separate', opciones=None):
         'tabiques': tabiques_result,
         'agrupado': agrupado,
         'pintura': pintura,
+        'presentacion': presentacion,
     }
